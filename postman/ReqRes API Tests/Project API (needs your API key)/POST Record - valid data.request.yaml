@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/collections/products/records"
+method: POST
+headers:
+  X-Reqres-Env: prod
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "data": {
+        "name": "QA Test Product",
+        "price": 9.99
+      }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Record was created (200 or 201)', () => pm.expect([200, 201]).to.include(pm.response.code));
+      const json = pm.response.json();
+      const id = (json.data && json.data.id) || json.id;
+      if (id) { pm.environment.set('recordId', id); }
+      pm.test('Created record id was captured for cleanup', () => pm.expect(id, 'record id in response').to.exist);
+    language: text/javascript
+order: 4000

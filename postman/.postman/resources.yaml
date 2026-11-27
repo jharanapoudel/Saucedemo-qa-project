@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: ""
+
+localResources:
+  collections:
+    - ../ReqRes API Tests
+  environments:
+    - ../reqres-environment.json

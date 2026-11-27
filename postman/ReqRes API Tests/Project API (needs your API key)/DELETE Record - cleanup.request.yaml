@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/collections/products/records/{{recordId}}"
+method: DELETE
+headers:
+  X-Reqres-Env: prod
+scripts:
+  - type: afterResponse
+    code: pm.test('Test record was deleted (200 or 204)', () => pm.expect([200, 204]).to.include(pm.response.code));
+    language: text/javascript
+order: 6000
