@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/collections/products/records"
+method: GET
+headers:
+  X-Reqres-Env: prod
+scripts:
+  - type: beforeRequest
+    code: "pm.request.headers.upsert({ key: 'x-api-key', value: 'invalid_key_for_testing' });"
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Request with an invalid key is rejected (401 or 403)', () => pm.expect([401, 403]).to.include(pm.response.code));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/users?page=1&delay=2"
+method: GET
+queryParams:
+  page: "1"
+  delay: "2"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      pm.test('Response was delayed by about 2 seconds', () => pm.expect(pm.response.responseTime).to.be.above(1900));
+    language: text/javascript
+order: 4000

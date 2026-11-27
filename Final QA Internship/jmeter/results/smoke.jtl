@@ -1,0 +1,2 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1794621546796,1276,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4044,235,1,1,https://reqres.in/api/users?page=2,1265,0,740

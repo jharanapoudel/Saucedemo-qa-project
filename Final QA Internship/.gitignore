@@ -1,0 +1,15 @@
+# node_modules/
+# .env
+# # Raw per-test output (traces, videos) is large - the HTML report in evidence/reports is kept
+ evidence/test-results/
+node_modules/
+.env
+.env.*
+!.env.example
+
+test-results/
+playwright-report/
+blob-report/
+
+.DS_Store
+Thumbs.db

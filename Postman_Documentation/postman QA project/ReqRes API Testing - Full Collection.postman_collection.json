@@ -1,0 +1,864 @@
+{
+  "info": {
+    "_postman_id": "c9f1749e-a32a-417d-8e7d-450ebe63b7a6",
+    "name": "ReqRes API Testing - Full Collection",
+    "description": "Positive and negative API tests for ReqRes (project clear-sage-api-215). /api/* uses x-api-key; /app/* uses Authorization: Bearer. No secrets are stored in this file: keys live in the environment. Run folders in order 1 to 5.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58001125",
+    "_collection_link": "https://go.postman.co/collection/58001125-c9f1749e-a32a-417d-8e7d-450ebe63b7a6?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Create app user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rid = Math.random().toString(36).slice(2, 10);\npm.environment.set(\"testEmail\", `test+${rid}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is one of [200, 201]\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\npm.test(\"Request sends x-api-key header\", () => pm.expect(pm.request.headers.has(\"x-api-key\")).to.be.true);\nconst json = pm.response.json();\nconst pickId = o => o && (o.id ?? (o.data && o.data.id) ?? (o.user && o.user.id));\nconst id = pickId(json);\npm.test(\"App user id returned\", () => pm.expect(id, \"app user id\").to.exist);\nif (id) pm.environment.set(\"appUserId\", String(id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/app-users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app-users"
+              ]
+            },
+            "description": "Manage key creates an app user so the session can be simulated without email."
+          },
+          "response": []
+        },
+        {
+          "name": "Simulate session token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is one of [200, 201]\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\nconst json = pm.response.json();\nconst tok = json.session_token || json.sessionToken || (json.data && (json.data.session_token || json.data.sessionToken));\npm.test(\"session_token returned\", () => pm.expect(tok, \"session_token\").to.be.a(\"string\").and.not.empty);\nif (tok) pm.environment.set(\"sessionToken\", tok);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/app-users/{{appUserId}}/sessions/simulate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app-users",
+                "{{appUserId}}",
+                "sessions",
+                "simulate"
+              ]
+            },
+            "description": "Returns a 6-hour session token (per ReqRes docs)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get current user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\npm.test(\"Request sends Bearer Authorization header\", () => pm.expect(pm.request.headers.get(\"Authorization\")).to.match(/^Bearer .+/));\nconst json = pm.response.json();\npm.test(\"Body is an object\", () => pm.expect(json).to.be.an(\"object\"));\npm.test(\"Response contains the app user's email\", () => pm.expect(pm.response.text()).to.include(pm.environment.get(\"testEmail\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/app/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "app",
+                "me"
+              ]
+            },
+            "description": "/app/* uses Authorization: Bearer only."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Collection Records CRUD",
+      "item": [
+        {
+          "name": "List records",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\npm.test(\"Request sends x-api-key header\", () => pm.expect(pm.request.headers.has(\"x-api-key\")).to.be.true);\nconst json = pm.response.json();\npm.test(\"data is an array\", () => pm.expect(json.data).to.be.an(\"array\"));\npm.test(\"meta has page and total\", () => {\n    pm.expect(json).to.have.property(\"meta\");\n    pm.expect(json.meta).to.have.property(\"page\");\n    pm.expect(json.meta).to.have.property(\"total\");\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create record",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pick = a => a[Math.floor(Math.random() * a.length)];\nconst adj = [\"Ergonomic\",\"Rustic\",\"Sleek\",\"Compact\",\"Premium\",\"Eco\",\"Vintage\",\"Smart\"];\nconst noun = [\"Lamp\",\"Backpack\",\"Keyboard\",\"Bottle\",\"Chair\",\"Speaker\",\"Notebook\",\"Watch\"];\nconst cats = [\"Home\",\"Outdoors\",\"Electronics\",\"Office\",\"Fitness\",\"Kitchen\"];\npm.environment.set(\"productName\", `${pick(adj)} ${pick(noun)} ${Math.floor(Math.random() * 9000 + 1000)}`);\npm.environment.set(\"productPrice\", (Math.random() * 199 + 1).toFixed(2));\npm.environment.set(\"productCategory\", pick(cats));\npm.environment.set(\"productInStock\", String(Math.random() < 0.5));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\npm.test(\"Request sends x-api-key header\", () => pm.expect(pm.request.headers.has(\"x-api-key\")).to.be.true);\nconst json = pm.response.json();\npm.test(\"Response has data\", () => pm.expect(json).to.have.property(\"data\"));\npm.test(\"Created record has an id\", () => pm.expect(json.data.id, \"id\").to.exist);\nif (pm.response.code === 201) pm.environment.set(\"recordId\", json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"{{productName}}\",\n    \"price\": {{productPrice}},\n    \"category\": \"{{productCategory}}\",\n    \"in_stock\": {{productInStock}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records"
+              ]
+            },
+            "description": "Body matches the products schema: name, price, category, in_stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Get record",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\nconst json = pm.response.json();\npm.test(\"data.id matches recordId\", () => pm.expect(String(json.data.id)).to.eql(String(pm.environment.get(\"recordId\"))));\npm.test(\"Record contains the name sent on create\", () => pm.expect(pm.response.text()).to.include(pm.environment.get(\"productName\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records/{{recordId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records",
+                "{{recordId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update record",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pick = a => a[Math.floor(Math.random() * a.length)];\nconst adj = [\"Ergonomic\",\"Rustic\",\"Sleek\",\"Compact\",\"Premium\",\"Eco\",\"Vintage\",\"Smart\"];\nconst noun = [\"Lamp\",\"Backpack\",\"Keyboard\",\"Bottle\",\"Chair\",\"Speaker\",\"Notebook\",\"Watch\"];\nconst cats = [\"Home\",\"Outdoors\",\"Electronics\",\"Office\",\"Fitness\",\"Kitchen\"];\npm.environment.set(\"updName\", `${pick(adj)} ${pick(noun)} ${Math.floor(Math.random() * 9000 + 1000)}`);\npm.environment.set(\"updPrice\", (Math.random() * 199 + 1).toFixed(2));\npm.environment.set(\"updCategory\", pick(cats));\npm.environment.set(\"updInStock\", String(Math.random() < 0.5));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\nconst json = pm.response.json();\npm.test(\"Response has data\", () => pm.expect(json).to.have.property(\"data\"));\npm.test(\"Record reflects the name sent on update\", () => pm.expect(pm.response.text()).to.include(pm.environment.get(\"updName\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"{{updName}}\",\n    \"price\": {{updPrice}},\n    \"category\": \"{{updCategory}}\",\n    \"in_stock\": {{updInStock}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records/{{recordId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records",
+                "{{recordId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update record",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"patchInStock\", String(Math.random() < 0.5));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));\nconst json = pm.response.json();\npm.test(\"Untouched fields are kept (name from PUT still present)\", () => pm.expect(pm.response.text()).to.include(pm.environment.get(\"updName\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"in_stock\": {{patchInStock}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records/{{recordId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records",
+                "{{recordId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete record",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"deletedId\", pm.environment.get(\"recordId\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));\npm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records/{{recordId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records",
+                "{{recordId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative and Error Cases",
+      "item": [
+        {
+          "name": "GET without API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));\npm.test(\"Body has error field\", () => pm.expect(pm.response.json()).to.have.property(\"error\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET with invalid API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));\npm.test(\"Content-Type is application/json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "apikey"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "invalid_key"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST without API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));\npm.test(\"Body has error field\", () => pm.expect(pm.response.json()).to.have.property(\"error\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"data\": {\"name\": \"Denied Product\", \"price\": 1.0, \"category\": \"Test\", \"in_stock\": true}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET non-existent record",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"missingId\", \"nonexistent_\" + Math.random().toString(36).slice(2, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT non-existent record",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"data\": {\"name\": \"Denied Product\", \"price\": 1.0, \"category\": \"Test\", \"in_stock\": true}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST empty body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{manageKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/collections/products/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "collections",
+                "products",
+                "records"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify: invalid token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is one of [400, 401, 404, 422]\", () => pm.expect(pm.response.code).to.be.oneOf([400, 401, 404, 422]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{publicKey}}"
+              },
+              {
+                "key": "X-Reqres-Env",
+                "value": "{{reqresEnv}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\": \"invalid-token\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/app-users/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "app-users",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{manageKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Response time is under 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+        ]
+      }
+    }
+  ]
+}

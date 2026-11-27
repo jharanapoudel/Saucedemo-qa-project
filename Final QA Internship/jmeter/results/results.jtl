@@ -1,0 +1,49 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1794713018445,853,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4044,235,3,3,https://reqres.in/api/users?page=2,821,0,214
+1794713017677,1849,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4023,235,3,3,https://reqres.in/api/users?page=2,1848,0,981
+1794713019436,331,GET Users List - page 2,200,OK,Controlled Users 1-3,text,true,,4030,235,3,3,https://reqres.in/api/users?page=2,331,0,79
+1794713021309,233,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4014,235,3,3,https://reqres.in/api/users?page=2,232,0,0
+1794713021529,285,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4027,235,3,3,https://reqres.in/api/users?page=2,285,0,0
+1794713021779,238,GET Users List - page 2,200,OK,Controlled Users 1-3,text,true,,4026,235,3,3,https://reqres.in/api/users?page=2,229,0,0
+1794713023558,283,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4024,235,3,3,https://reqres.in/api/users?page=2,283,0,0
+1794713023824,220,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4020,235,3,3,https://reqres.in/api/users?page=2,220,0,0
+1794713024028,238,GET Users List - page 2,200,OK,Controlled Users 1-3,text,true,,4027,235,3,3,https://reqres.in/api/users?page=2,238,0,0
+1794713025852,218,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4031,235,3,3,https://reqres.in/api/users?page=2,218,0,0
+1794713026057,236,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4030,235,3,3,https://reqres.in/api/users?page=2,236,0,0
+1794713026277,235,GET Users List - page 2,200,OK,Controlled Users 1-3,text,true,,4023,235,3,3,https://reqres.in/api/users?page=2,234,0,0
+1794713028082,239,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4030,235,3,3,https://reqres.in/api/users?page=2,238,0,0
+1794713028304,247,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4017,235,3,3,https://reqres.in/api/users?page=2,247,0,0
+1794713028524,255,GET Users List - page 2,200,OK,Controlled Users 1-3,text,true,,4017,235,3,3,https://reqres.in/api/users?page=2,255,0,0
+1794713030323,254,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4009,235,3,3,https://reqres.in/api/users?page=2,253,0,0
+1794713030559,265,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4022,235,3,3,https://reqres.in/api/users?page=2,265,0,0
+1794713030793,235,GET Users List - page 2,200,OK,Controlled Users 1-3,text,true,,4013,235,3,3,https://reqres.in/api/users?page=2,235,0,0
+1794713032582,186,GET Users List - page 2,200,OK,Controlled Users 1-2,text,true,,4030,235,3,3,https://reqres.in/api/users?page=2,186,0,0
+1794713032834,221,GET Users List - page 2,200,OK,Controlled Users 1-1,text,true,,4025,235,3,3,https://reqres.in/api/users?page=2,221,0,0
+1794713033039,232,GET Users List - page 2,429,Too Many Requests,Controlled Users 1-3,text,false,"Test failed: code expected to equal /
+
+****** received  : [[[429]]]
+
+****** comparison: [[[200]]]
+
+/",2895,235,3,3,https://reqres.in/api/users?page=2,231,0,0
+1794713034776,235,GET Users List - page 2,429,Too Many Requests,Controlled Users 1-2,text,false,"Test failed: code expected to equal /
+
+****** received  : [[[429]]]
+
+****** comparison: [[[200]]]
+
+/",2897,235,3,3,https://reqres.in/api/users?page=2,235,0,0
+1794713035060,232,GET Users List - page 2,429,Too Many Requests,Controlled Users 1-1,text,false,"Test failed: code expected to equal /
+
+****** received  : [[[429]]]
+
+****** comparison: [[[200]]]
+
+/",2897,235,2,2,https://reqres.in/api/users?page=2,231,0,0
+1794713035280,245,GET Users List - page 2,429,Too Many Requests,Controlled Users 1-3,text,false,"Test failed: code expected to equal /
+
+****** received  : [[[429]]]
+
+****** comparison: [[[200]]]
+
+/",2899,235,1,1,https://reqres.in/api/users?page=2,245,0,0
