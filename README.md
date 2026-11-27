@@ -1,42 +1,135 @@
-# SauceDemo + ReqRes - Playwright Automation
+# SauceDemo – QA Testing Project
 
-UI automation for SauceDemo (https://www.saucedemo.com/) and API automation for ReqRes (https://reqres.in/),
-written with Playwright and TypeScript.
+## Project Overview
 
-## Structure
-```
-automation/
-  locators/      selectors only
-  pages/         page objects (actions, no assertions)
-  fixtures/      page objects, loginAs, startCheckout
-  test-data/     users, products, checkout data
-  ui-tests/      login, inventory, cart, checkout, special-users
-  api/           client, services, types for ReqRes
-  api-tests/     ReqRes users and auth tests
-scripts/         summarize-report.js
-evidence/        reports and screenshots
-playwright.config.ts
+This repository contains my QA Final Project based on the **SauceDemo E-commerce Application**.
+
+The project covers different software testing activities, including test planning, manual testing, API testing, performance testing, and test automation.
+
+**Application Under Test:** [SauceDemo](https://www.saucedemo.com/)  
+**API Under Test:** [ReqRes](https://reqres.in/)  
+**Prepared By:** Jharana Poudel
+
+## Table of Contents
+
+1. [Project Objectives](#project-objectives)
+2. [Testing Activities](#testing-activities)
+3. [Repository Structure](#repository-structure)
+4. [Tools and Technologies](#tools-and-technologies)
+5. [Automation Setup and Execution](#automation-setup-and-execution)
+6. [Author](#author)
+
+## Project Objectives
+
+- Apply the Software Testing Life Cycle (STLC).
+- Prepare test plans, scenarios, test cases, and RTM.
+- Perform manual testing and report defects.
+- Validate APIs using Postman.
+- Analyze performance using JMeter.
+- Automate UI and API tests using Playwright and TypeScript.
+- Maintain test reports and execution evidence.
+
+## Testing Activities
+
+| Testing Area | Activities / Deliverables |
+|---|---|
+| Test Planning | Test Plan, Test Scenarios, Test Cases, RTM |
+| Manual Testing | Test Execution, Bug Reports, Screenshots and Evidence |
+| API Testing | Postman Collection, API Test Scenarios and Reports |
+| Performance Testing | JMeter Test Plan, Execution Results and Report |
+| Automation Testing | Playwright UI and API Automation, HTML Reports |
+
+**Note:** UI automation is performed on SauceDemo, while API testing and API automation use ReqRes.
+
+## Repository Structure
+
+```text
+Saucedemo-qa-project/
+│
+├── Documentation/
+│   ├── Test_Planning/
+│   │   ├── Test Plan.docx
+│   │   ├── Test Scenario.docx
+│   │   └── Test case document.docx
+│   │
+│   ├── Manual_Testing/
+│   │   ├── Bug_Reporting/
+│   │   └── Evidences/
+│   │       └── Bug Evidence/
+│   │
+│   └── Playwright_Report/
+│
+├── Final QA Internship/
+├── Jmeter_Documentation/
+├── Postman_Documentation/
+├── automation/
+├── evidence/
+├── jmeter/
+├── postman/
+├── scripts/
+│
+├── package.json
+├── playwright.config.ts
+├── tsconfig.json
+├── README.md
+└── RUN_GUIDE.md
 ```
 
-## Setup
+## Tools and Technologies
+
+| Tool | Purpose |
+|---|---|
+| Manual Testing | Functional and UI Testing |
+| Postman | API Testing |
+| Apache JMeter | Performance Testing |
+| Playwright | UI and API Automation |
+| TypeScript | Automation Programming |
+| Visual Studio Code | Code Editor |
+| Git & GitHub | Version Control |
+
+## Automation Setup and Execution
+
+**Prerequisites:** Node.js, npm, and Git.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/jharanapoudel/Saucedemo-qa-project.git
 ```
+
+Navigate to the project:
+
+```bash
+cd Saucedemo-qa-project
+```
+
+Install dependencies and browsers:
+
+```bash
 npm install
 npx playwright install
-cp .env.example .env      # optional: add your own REQRES_API_KEY (never commit .env)
 ```
 
-## Run
-```
-npm test              # everything
-npm run test:ui       # Chromium, Firefox, WebKit
-npm run test:api      # ReqRes
-npm run report        # open the HTML report
-npm run summary       # writes evidence/reports/execution-summary.md from the real run
-```
+**Run automation tests:**
 
-## Notes
-- Tests run in parallel with one retry locally; traces, screenshots and videos are kept for failures.
-- `special-users.spec.ts` asserts the correct behaviour for problem_user. Where the site misbehaves, those tests fail on purpose
-  - each failure is a defect to report, not something to edit away.
-- ReqRes limits keyless requests per day. Use your own free key in `.env` and keep API runs small.
-- SauceDemo has no API of its own, so there is no hybrid UI+API test in this project.
+| Command | Description |
+|---|---|
+| `npm test` | Run all configured tests |
+| `npm run test:ui` | Run UI automation tests |
+| `npm run test:api` | Run API automation tests |
+| `npm run report` | Open Playwright HTML report |
+| `npm run summary` | Generate execution summary |
+
+For additional instructions, refer to [RUN_GUIDE.md](RUN_GUIDE.md).
+
+## Author
+
+**Jharana Poudel**
+
+QA Testing | Manual Testing | API Testing | Performance Testing | Automation Testing
+
+**GitHub Repository:** [SauceDemo QA Testing Project](https://github.com/jharanapoudel/Saucedemo-qa-project)
+
+---
+
+*This project demonstrates my practical learning and hands-on experience in Software Quality Assurance.*
