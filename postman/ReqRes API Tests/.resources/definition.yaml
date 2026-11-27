@@ -1,0 +1,14 @@
+$kind: collection
+description: "API testing of ReqRes: demo endpoints plus key-protected project endpoints. Set apiKey in the environment (never commit it)."
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Send the API key from the environment on every request (the key itself is never stored in the collection).
+      const key = pm.environment.get('apiKey');
+      if (key) { pm.request.headers.upsert({ key: 'x-api-key', value: key }); }
+    language: text/javascript
+  - type: http:afterResponse
+    code: |-
+      // Generous limit: the delayed-response request is slow on purpose.
+      pm.test('Response time is under 5000 ms', () => pm.expect(pm.response.responseTime).to.be.below(5000));
+    language: text/javascript

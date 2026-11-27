@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/collections/products/records"
+method: GET
+headers:
+  X-Reqres-Env: prod
+scripts:
+  - type: beforeRequest
+    code: pm.request.headers.remove('x-api-key');
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Request without a key is rejected (401 or 403)', () => pm.expect([401, 403]).to.include(pm.response.code));
+    language: text/javascript
+order: 2000

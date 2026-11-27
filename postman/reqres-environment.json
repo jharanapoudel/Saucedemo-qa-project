@@ -1,0 +1,37 @@
+{
+  "id": "reqres-env-0001",
+  "name": "ReqRes Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://reqres.in/api",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "userId",
+      "value": "2",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "notFoundId",
+      "value": "23",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "recordId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/collections/products/records"
+method: POST
+headers:
+  X-Reqres-Env: prod
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "QA Test Product",
+      "price": 9.99
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Status code is 400', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 5000

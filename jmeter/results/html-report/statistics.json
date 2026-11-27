@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 24,
+    "errorCount" : 4,
+    "errorPct" : 16.666666,
+    "meanResTime" : 336.04166666666663,
+    "medianResTime" : 238.0,
+    "minResTime" : 186.0,
+    "maxResTime" : 1849.0,
+    "pct1ResTime" : 592.0,
+    "pct2ResTime" : 1600.0,
+    "pct3ResTime" : 1849.0,
+    "throughput" : 1.344688480502017,
+    "receivedKBytesPerSec" : 5.037657405591664,
+    "sentKBytesPerSec" : 0.308595500896459
+  },
+  "GET Users List - page 2" : {
+    "transaction" : "GET Users List - page 2",
+    "sampleCount" : 24,
+    "errorCount" : 4,
+    "errorPct" : 16.666666,
+    "meanResTime" : 336.04166666666663,
+    "medianResTime" : 238.0,
+    "minResTime" : 186.0,
+    "maxResTime" : 1849.0,
+    "pct1ResTime" : 592.0,
+    "pct2ResTime" : 1600.0,
+    "pct3ResTime" : 1849.0,
+    "throughput" : 1.344688480502017,
+    "receivedKBytesPerSec" : 5.037657405591664,
+    "sentKBytesPerSec" : 0.308595500896459
+  }
+}
